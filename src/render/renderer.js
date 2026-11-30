@@ -110,7 +110,7 @@ export class GameRenderer {
     this.composer = new EffectComposer(this.renderer, rt);
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.composer.addPass(this.renderPass);
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.4, 0.5, 0.94);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.45, 0.5, 1.6);
     this.bloom.enabled = !!q.bloom;
     this.composer.addPass(this.bloom);
     this.output = new OutputPass();
@@ -122,7 +122,7 @@ export class GameRenderer {
     this.finalPass = new ShaderPass(FinalFXShader);
     this.composer.addPass(this.finalPass);
     this.fxU = this.finalPass.uniforms;
-    this.bloomBase = { strength: 0.4, radius: 0.5, threshold: 0.94 };
+    this.bloomBase = { strength: 0.45, radius: 0.5, threshold: 1.6 };
   }
 
   setBloom(strength, threshold, radius) {

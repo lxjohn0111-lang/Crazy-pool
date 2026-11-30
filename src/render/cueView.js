@@ -13,7 +13,7 @@ export class CueView {
     for (let i = 0; i < pos.count; i++) uv.setY(i, pos.getY(i) / CUE_LENGTH);
     geo.computeVertexNormals();
     this.geo = geo;
-    this.mat = new THREE.MeshPhysicalMaterial({ roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.08 });
+    this.mat = new THREE.MeshPhysicalMaterial({ roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.18, envMapIntensity: 0.6 });
     this.mesh = new THREE.Mesh(geo, this.mat);
     this.mesh.castShadow = true;
     this.group = new THREE.Group();

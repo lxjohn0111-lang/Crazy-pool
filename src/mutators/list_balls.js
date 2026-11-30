@@ -488,7 +488,7 @@ export default [
       c.skin(isCue, () => mat);
       c.trail(0, { rainbow: true, width: R * 2, length: 50 });
       c.music('retro');
-      c.bloom(0.8, 0.8);
+      c.bloom(0.8, 1.15);
       c.on('frame', (dt) => {
         mat.emissive.setHSL((c.time * 1.5) % 1, 1, 0.5);
         const b = c.world.cue();

@@ -11,7 +11,7 @@
   --dim: #9aa3c7;
   --disp: 'Lilita One', 'Arial Black', sans-serif;
   --ui: 'Rajdhani', 'Segoe UI', sans-serif;
-  --s: clamp(0.72, calc(min(100vw, 100vh * 1.7) / 1280), 1.25);
+  --s: 1;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #060403; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; font-family: var(--ui); color: var(--txt); }
@@ -363,7 +363,7 @@ button { font-family: var(--ui); cursor: pointer; }
 .res-stats span { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--dim); }
 .res-rewards { display: flex; flex-direction: column; gap: 8px; }
 .rr { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--line); }
-.rr-l { font-weight: 700; letter-spacing: 2px; color: var(--dim); width: 54px; text-align: left; }
+.rr-l { font-weight: 700; letter-spacing: 2px; color: var(--dim); width: 64px; flex-shrink: 0; text-align: left; }
 .rr-bar { flex: 1; display: flex; align-items: center; gap: 8px; }
 .rr-v { font-family: var(--disp); font-size: 22px; color: #9fe8ff; }
 .rr-v.big { flex: 1; text-align: left; font-size: 28px; color: #ffe27a; }

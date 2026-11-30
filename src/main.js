@@ -40,6 +40,13 @@ class App {
     this.lastMode = 'ladder';
   }
 
+  updateUIScale() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const s = Math.max(0.7, Math.min(1.25, Math.min(w, h * 1.7) / 1280));
+    document.documentElement.style.setProperty('--s', s.toFixed(3));
+  }
+
   setBoot(p, tip) {
     const f = document.getElementById('boot-fill');
     if (f) f.style.width = `${Math.round(p * 100)}%`;
@@ -47,6 +54,8 @@ class App {
   }
 
   async boot() {
+    this.updateUIScale();
+    window.addEventListener('resize', () => this.updateUIScale());
     this.setBoot(0.05, TIPS[Math.floor(Math.random() * TIPS.length)]);
     const sdkReady = sdk.init();
     await sdkReady;

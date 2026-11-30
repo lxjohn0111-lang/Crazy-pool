@@ -14,7 +14,7 @@
 
 ## Features
 
-- **137 mutators** in 5 rarities (Common → Mythic). Each one has its own visuals, and almost all of them change the physics or the rules.
+- **139 mutators** in 5 rarities (Common → Mythic). Each one has its own visuals, and almost all of them change the physics or the rules.
 - **Photoreal 3D renderer (Three.js):**
   - Clear-coated resin balls with undistorted numbers drawn per pixel.
   - Woven cloth with sheen and fibre normals, lacquered wood rails, mother-of-pearl diamonds.

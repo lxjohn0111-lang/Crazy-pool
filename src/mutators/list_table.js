@@ -54,7 +54,7 @@ export default [
         m.emissiveIntensity = 1.4;
       });
       c.mood({ intensity: 0.5, color: '#9fb4ff' });
-      c.bloom(0.9, 0.7);
+      c.bloom(0.9, 1.05);
       c.music('retro');
       c.hook('oob', () => false);
       c.on('frame', () => {
@@ -346,36 +346,39 @@ export default [
       const bh = c.pocket({ x: sp.x, y: sp.y, r: 0.048, hole: true, kind: 'blackhole' });
       c.force((w, b, h, fs) => pull(b, bh.x, bh.y, 0.05 * fs, h, { range: 0.85, soft: 0.002 }));
       const g = new THREE.Group();
-      const core = new THREE.Mesh(new THREE.SphereGeometry(0.05, 32, 16), new THREE.MeshBasicMaterial({ color: '#000' }));
-      core.position.y = 0.02;
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.046, 32, 16), new THREE.MeshBasicMaterial({ color: '#000' }));
+      core.position.y = 0.022;
+      core.renderOrder = 4;
       const diskTex = makeCanvasTexture(512, 512, (g2, w, h) => {
-        const grd = g2.createRadialGradient(w / 2, h / 2, w * 0.12, w / 2, h / 2, w / 2);
-        grd.addColorStop(0, 'rgba(255,255,255,1)');
-        grd.addColorStop(0.15, 'rgba(255,200,120,0.95)');
-        grd.addColorStop(0.45, 'rgba(255,90,20,0.6)');
-        grd.addColorStop(0.75, 'rgba(160,30,120,0.25)');
+        const grd = g2.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        grd.addColorStop(0, 'rgba(0,0,0,0)');
+        grd.addColorStop(0.2, 'rgba(0,0,0,0)');
+        grd.addColorStop(0.235, 'rgba(255,250,235,1)');
+        grd.addColorStop(0.3, 'rgba(255,190,110,0.9)');
+        grd.addColorStop(0.5, 'rgba(255,90,30,0.45)');
+        grd.addColorStop(0.75, 'rgba(150,30,140,0.18)');
         grd.addColorStop(1, 'rgba(0,0,0,0)');
         g2.fillStyle = grd;
         g2.fillRect(0, 0, w, h);
         g2.globalCompositeOperation = 'destination-out';
-        for (let i = 0; i < 60; i++) {
-          g2.strokeStyle = `rgba(0,0,0,${Math.random() * 0.5})`;
-          g2.lineWidth = Math.random() * 8;
+        for (let i = 0; i < 70; i++) {
+          g2.strokeStyle = `rgba(0,0,0,${Math.random() * 0.6})`;
+          g2.lineWidth = Math.random() * 6;
           g2.beginPath();
-          g2.arc(w / 2, h / 2, w * (0.15 + Math.random() * 0.35), Math.random() * 6, Math.random() * 6);
+          g2.arc(w / 2, h / 2, w * (0.25 + Math.random() * 0.25), Math.random() * 6, Math.random() * 6);
           g2.stroke();
         }
       });
-      const diskMat = new THREE.MeshBasicMaterial({ map: diskTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(2, 1.6, 1.4) });
-      const disk = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.42).rotateX(-Math.PI / 2), diskMat);
+      const diskMat = new THREE.MeshBasicMaterial({ map: diskTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(1.3, 1.05, 0.95) });
+      const disk = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.36).rotateX(-Math.PI / 2), diskMat);
       disk.position.y = 0.018;
-      const disk2 = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.3), diskMat);
+      const disk2 = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), diskMat);
       disk2.position.y = 0.02;
       g.add(core, disk, disk2);
       at(g, bh.x, bh.y, 0);
       c.add(g);
-      c.add(at(sprite('#ff9a3a', 0.6, 0.35), bh.x, bh.y, 0.03));
-      c.bloom(0.9, 0.75);
+      c.add(at(sprite('#7a2bff', 0.34, 0.18), bh.x, bh.y, 0.01));
+      c.bloom(0.6, 1.3);
       c.audio.rumble(1.5);
       c.fx.shake(0.03);
       c.post('uWarp', new THREE.Vector4(0.5, 0.5, 1, 0.05));
@@ -420,7 +423,7 @@ export default [
       core.position.y = 0.06;
       c.add(core);
       c.add(at(sprite('#fff6d0', 0.8, 0.6), 0, 0, 0.06));
-      c.bloom(1.0, 0.7);
+      c.bloom(1.0, 1.05);
       c.on('frame', (dt) => {
         if (Math.random() < dt * 40) {
           const a = Math.random() * Math.PI * 2;
@@ -514,7 +517,7 @@ export default [
           pull(b, p.x, p.y, 0.009 * fs, h, { range: 0.28, soft: 0.002 });
         }
       });
-      for (const p of c.world.spec.pockets) c.add(at(sprite('#7dff7a', 0.28, 0.35), p.x, p.y, 0.02));
+      for (const p of c.world.spec.pockets) c.add(at(sprite('#7dff7a', 0.15, 0.22), p.x, p.y, 0.02));
       c.on('frame', (dt) => {
         for (const p of c.world.spec.pockets) {
           if (Math.random() < dt * 8) {
@@ -1155,7 +1158,7 @@ export default [
         c.add(at(sprite('#ff5a00', 0.35, 0.6), p.x, p.y, 0.02));
       }
       c.mood({ color: '#ffb38a', intensity: 0.75 });
-      c.bloom(0.8, 0.8);
+      c.bloom(0.8, 1.15);
       c.on('frame', (dt) => {
         m.emissiveIntensity = 0.85 + 0.25 * Math.sin(c.time * 2.5);
         for (const p of pools) if (Math.random() < dt * 8) c.fx.emit({ x: p.x, y: p.y, z: 0.01, color: ['#ff6a00', '#ffd23f'], count: 1, speed: 0.4, life: 0.6, size: 0.015, up: 2, gravity: 2, radius: p.r * 0.7, intensity: 2 });
@@ -1185,7 +1188,7 @@ export default [
       tex.wrapS = THREE.RepeatWrapping;
       c.feltMaterial(new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.9 }));
       c.mood({ intensity: 0.55 });
-      c.bloom(0.9, 0.75);
+      c.bloom(0.9, 1.1);
       c.force((w, b, h, fs) => {
         if (b.z > 0.001) return;
         if (Math.abs(b.y) < 0.05) {
@@ -1388,15 +1391,18 @@ export default [
     tags: [],
     desc: 'Gold coins are scattered on the felt. Roll over them to cash in!',
     apply(c) {
-      const coinGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.004, 24);
+      const coinGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.005, 28).rotateX(Math.PI / 2);
       const coinMat = physMat({ color: '#ffcc33', metalness: 1, roughness: 0.25, emissive: '#5a3a00', emissiveIntensity: 0.4 });
       for (let i = 0; i < 14; i++) {
         const sp = c.randomSpot(0.02, 0.12);
         const m = new THREE.Mesh(coinGeo, coinMat);
         m.position.set(sp.x, 0.03, -sp.y);
-        m.rotation.x = Math.PI / 2;
+        m.rotation.y = Math.random() * 6;
+        m.castShadow = true;
         c.add(m);
-        const coin = c.circle({ x: sp.x, y: sp.y, r: 0.018, sensor: true, h: 0.1, onHit: (w) => {
+        const gl = c.add(at(sprite('#ffd23f', 0.09, 0.45), sp.x, sp.y, 0.03));
+        m.userData.glow = gl;
+        const coin = c.circle({ x: sp.x, y: sp.y, r: 0.022, sensor: true, h: 0.1, onHit: (w) => {
           coin.enabled = false;
           if (w.isSim) return;
           m.userData.got = c.time;
@@ -1426,7 +1432,11 @@ export default [
             const k = c.time - m.userData.got;
             m.position.y = 0.03 + k * 0.6;
             m.scale.setScalar(Math.max(0, 1 - k * 2));
-          } else m.rotation.z += dt * 3;
+            if (m.userData.glow) m.userData.glow.visible = false;
+          } else {
+            m.rotation.y += dt * 3;
+            m.position.y = 0.032 + Math.sin(c.time * 3 + m.id) * 0.004;
+          }
         });
       });
     },

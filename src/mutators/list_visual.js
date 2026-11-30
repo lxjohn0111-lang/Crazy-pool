@@ -58,13 +58,13 @@ export default [
     apply(c) {
       c.music('disco');
       c.mood({ intensity: 0.35, env: 0.6 });
-      c.bloom(0.9, 0.7);
+      c.bloom(0.9, 1.05);
       const ballGeo = new THREE.IcosahedronGeometry(0.16, 3);
       const disco = new THREE.Mesh(ballGeo, physMat({ color: '#ffffff', metalness: 1, roughness: 0.05, flatShading: true }));
       disco.position.set(0, 1.25, 0);
       c.add(disco);
       const lights = ['#ff2bd6', '#00e5ff', '#ffe600', '#7dff1a'].map((col) => {
-        const l = new THREE.SpotLight(col, 6, 5, 0.25, 0.5, 1.2);
+        const l = new THREE.SpotLight(col, 2.6, 5, 0.22, 0.6, 1.2);
         l.position.set(0, 1.2, 0);
         const t = new THREE.Object3D();
         l.target = t;
@@ -129,7 +129,7 @@ export default [
         m.emissiveIntensity = 1.2;
       });
       c.mood({ intensity: 0.25, env: 0.4 });
-      c.bloom(1.1, 0.7);
+      c.bloom(1.1, 1.05);
       c.music('action');
       c.skin(isCue, () => MATS.neon('#00e5ff'));
       c.hook('strike', (w, b) => {
@@ -505,7 +505,7 @@ export default [
         const base = c.r.balls.items.get(b.id)?.baseMat;
         return tinted(c.r, b, { emissive: '#ffffff', emissiveIntensity: 0.75, emissiveMap: base?.map });
       });
-      c.bloom(1.0, 0.6);
+      c.bloom(1.0, 0.95);
       c.aim({ longGuide: true });
       for (const b of c.world.balls) c.trail(b.id, { color: b.num === 0 ? '#ffffff' : groupColor(b.num), width: R, length: 30 });
     },
@@ -757,7 +757,7 @@ export default [
       c.skin(isCue, () => sun);
       const sunLight = new THREE.PointLight('#ffcc66', 1.5, 1.2, 1.5);
       c.add(sunLight);
-      c.bloom(1.1, 0.75);
+      c.bloom(1.1, 1.1);
       c.on('frame', () => {
         planet.rotation.y += 0.001;
         const cue = c.world.cue();

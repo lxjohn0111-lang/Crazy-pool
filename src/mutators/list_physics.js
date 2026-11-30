@@ -378,7 +378,7 @@ export default [
       c.param('maxSpeed', 14);
       c.param('ballE', 0.97);
       c.post('uChroma', 0);
-      c.bloom(0.7, 0.85);
+      c.bloom(0.7, 1.2);
       for (const b of c.world.balls) c.trail(b.id, { color: b.num === 0 ? '#9ff3ff' : '#7aa8ff', width: R * 1.3, length: 24 });
       c.on('shot', () => {
         c.r.chroma = 1.2;
@@ -703,7 +703,7 @@ export default [
       const m = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 1.1, roughness: 0.9 });
       c.feltMaterial(m);
       c.mood({ intensity: 0.5, color: '#b8a8ff', env: 0.6 });
-      c.bloom(0.8, 0.7);
+      c.bloom(0.8, 1.05);
       c.music('space');
       c.on('frame', () => {
         if (c.r.table.felt) c.r.table.felt.material.map.rotation = 0;

@@ -182,6 +182,7 @@ export class Match {
   async runVisit(p) {
     this.current = p;
     this.visitShots = 0;
+    this.rewindUsed = false;
     this.stats[p].run = 0;
     this.hud.setTurn(p, this.ballInHand);
     this.mutators.emit('visitStart', p);
@@ -233,7 +234,6 @@ export class Match {
         return this.takeShot(p);
       }
     }
-    this.rewindUsed = false;
     return true;
   }
 

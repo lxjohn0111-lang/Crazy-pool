@@ -154,7 +154,7 @@ export class Menus {
         </div>
         <div class="res-rewards">
           <div class="rr xp"><div class="rr-l">XP</div><div class="rr-bar"><div class="lvl-badge sm">${r.levelBefore}</div><div class="bar"><i class="xpfill"></i></div></div><div class="rr-v">+<span class="xpnum">0</span></div></div>
-          <div class="rr coins"><div class="rr-l">COINS</div><div class="rr-v big">🪙 +<span class="coinnum">0</span></div>${r.streakBonus ? `<div class="rr-tag">🔥 STREAK +${r.streakBonus}%</div>` : ''}</div>
+          <div class="rr coinrow"><div class="rr-l">COINS</div><div class="rr-v big">🪙 +<span class="coinnum">0</span></div>${r.streakBonus ? `<div class="rr-tag">🔥 STREAK +${r.streakBonus}%</div>` : ''}</div>
         </div>
         ${r.ladderMsg ? `<div class="res-ladder">${r.ladderMsg}</div>` : ''}
         <div class="crate-zone">${r.crate ? `<div class="crate" data-a="crate"><div class="crate-box">📦</div><div class="crate-l">TAP TO OPEN CHAOS CRATE</div></div>` : ''}</div>
