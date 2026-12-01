@@ -370,9 +370,11 @@ export class FX {
     const colors = [];
     const idx = [];
     let vi = 0;
-    this.beams = this.beams.filter((b) => (b.t += dt) < b.life || b.life < 0);
-    for (const b of this.beams) {
-      const fade = b.life < 0 ? 1 : 1 - b.t / b.life;
+    // draw every live beam at least once before ageing it (per-frame beams must not
+    // vanish when a frame takes longer than their lifetime)
+    const live = this.beams.filter((b) => b.t < b.life || b.life < 0);
+    for (const b of live) {
+      const fade = b.life < 0 ? 1 : Math.max(0.15, 1 - b.t / b.life);
       const fl = b.flicker ? 0.6 + Math.random() * 0.4 : 1;
       const pts = b.pts;
       for (let i = 0; i < pts.length; i++) {
@@ -403,6 +405,8 @@ export class FX {
         vi += 2;
       }
     }
+    for (const b of live) b.t += dt;
+    this.beams = live;
     this.beamGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
     this.beamGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
     this.beamGeo.setIndex(idx);

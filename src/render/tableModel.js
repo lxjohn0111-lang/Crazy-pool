@@ -40,9 +40,9 @@ export class TableModel {
     this.woodTex = woodTex;
     this.woodMat = new THREE.MeshPhysicalMaterial({
       map: woodTex,
-      roughness: 0.42,
-      clearcoat: 1,
-      clearcoatRoughness: 0.08,
+      roughness: 0.5,
+      clearcoat: 0.55,
+      clearcoatRoughness: 0.22,
       metalness: 0,
     });
     this.apronMat = this.woodMat.clone();

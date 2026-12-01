@@ -1,8 +1,9 @@
-import '@fontsource/lilita-one/400.css';
-import '@fontsource/rajdhani/500.css';
-import '@fontsource/rajdhani/600.css';
-import '@fontsource/rajdhani/700.css';
+import lilitaUrl from '@fontsource/lilita-one/files/lilita-one-latin-400-normal.woff2?url';
+import rajdhani500Url from '@fontsource/rajdhani/files/rajdhani-latin-500-normal.woff2?url';
+import rajdhani600Url from '@fontsource/rajdhani/files/rajdhani-latin-600-normal.woff2?url';
+import rajdhani700Url from '@fontsource/rajdhani/files/rajdhani-latin-700-normal.woff2?url';
 import './style.css';
+import * as debugTools from './debug.js';
 import { sdk } from './sdk.js';
 import { progression } from './meta/progression.js';
 import { GameRenderer, detectQuality } from './render/renderer.js';
@@ -60,11 +61,12 @@ class App {
     const sdkReady = sdk.init();
     await sdkReady;
     sdk.loadingStart();
-    await Promise.all([document.fonts.load('400 64px "Lilita One"'), document.fonts.load('700 64px "Rajdhani"'), document.fonts.load('600 32px "Rajdhani"')]).catch(() => {});
+    await loadFonts();
     this.setBoot(0.2);
     progression.load();
     const s = progression.data.settings;
-    this.quality = detectQuality(s.quality);
+    const qParam = new URLSearchParams(location.search).get('q');
+    this.quality = detectQuality(qParam || s.quality);
     await frame();
     this.setBoot(0.35, 'Polishing the balls…');
     await frame();
@@ -72,12 +74,14 @@ class App {
     this.setBoot(0.65, 'Chalking the cue…');
     await frame();
     this.hud = new HUD(this);
+    this.renderer.fx.onText = (x, y, str, cls) => this.hud.worldText(x, y, str, cls || 'fx');
     this.spinner = new Spinner(this);
     this.menus = new Menus(this);
     this.input = new Input(this);
     this.applySettings();
     this.applyCosmetics();
     sdk.onMuteChange((m) => audio.setMuted(m));
+    sdk.onAuthChange((user) => this.onAuthChange(user));
     sdk.adListeners.push((playing) => {
       if (playing) audio.ctx?.suspend();
       else audio.ctx?.resume();
@@ -107,7 +111,7 @@ class App {
     const qs = new URLSearchParams(location.search);
     if (qs.get('speed')) this.debugSpeed = +qs.get('speed');
     if (qs.has('debug')) {
-      this.debug = await import('./debug.js');
+      this.debug = debugTools;
       if (qs.has('autoplay')) this.autoplay = true;
       if (qs.has('notest')) this.noAutoStart = false;
     }
@@ -122,7 +126,32 @@ class App {
     this.startLadder(true);
   }
 
+  // Player logged in/out on CrazyGames: SDK.data switched account -> reload or carry over progress.
+  onAuthChange(user) {
+    this.playerName = user?.username || 'You';
+    progression.resync();
+    this.applySettings();
+    this.applyCosmetics();
+    if (this.mode === 'hub') this.menus.hub();
+    if (user) this.menus.metaToast(`<span class="mt-i">☁️</span><div><b>PROGRESS SYNCED</b><br>Saved to your CrazyGames account</div>`, 'level');
+  }
+
+  // deterministic stepping used by the video recorder (?debug&video)
+  stepFrame(dt, render = true) {
+    if (this.match && !this.paused) this.match.update(dt);
+    if (render) this.renderer.render(dt);
+    else {
+      this.renderer.time += dt;
+      this.renderer.updateCamera(dt);
+      this.renderer.fx.update(dt);
+    }
+  }
+
   loop(now) {
+    if (this.manualLoop) {
+      requestAnimationFrame((t) => this.loop(t));
+      return;
+    }
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     if (this.match && !this.paused) {
@@ -449,6 +478,27 @@ class App {
     progression.addCoins(c);
     return { rarity: c >= 250 ? 'rare' : 'common', icon: '🪙', text: `+${c} COINS`, coins: c };
   }
+}
+
+// Fonts are bundled (inlined as data URIs in the single-file build) — no external requests.
+function loadFonts() {
+  const faces = [
+    ['Lilita One', lilitaUrl, '400'],
+    ['Rajdhani', rajdhani500Url, '500'],
+    ['Rajdhani', rajdhani600Url, '600'],
+    ['Rajdhani', rajdhani700Url, '700'],
+  ];
+  return Promise.all(
+    faces.map(([family, url, weight]) => {
+      try {
+        const f = new FontFace(family, `url(${url}) format('woff2')`, { weight, style: 'normal', display: 'swap' });
+        document.fonts.add(f);
+        return f.load().catch(() => null);
+      } catch {
+        return null;
+      }
+    })
+  );
 }
 
 function frame() {

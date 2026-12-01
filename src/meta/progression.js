@@ -80,6 +80,10 @@ export class Progression {
     this.saveTimer = null;
     this.listeners = [];
     this.pendingToasts = [];
+    // never lose the last change: write immediately when the tab hides or closes
+    const saveNow = () => this.saveTimer && this.save(true);
+    window.addEventListener('pagehide', saveNow);
+    document.addEventListener('visibilitychange', () => document.hidden && saveNow());
   }
 
   load() {
@@ -99,9 +103,24 @@ export class Progression {
 
   save(immediate = false) {
     clearTimeout(this.saveTimer);
-    const write = () => sdk.setItem(KEY, JSON.stringify(this.data));
+    const write = () => {
+      this.saveTimer = null;
+      sdk.setItem(KEY, JSON.stringify(this.data), { immediate });
+    };
     if (immediate) write();
-    else this.saveTimer = setTimeout(write, 800);
+    else this.saveTimer = setTimeout(write, 600);
+  }
+
+  // A player logged in (or out) on CrazyGames: SDK.data now belongs to that account.
+  // If the account already has progress, load it; otherwise carry the current progress over.
+  resync() {
+    const raw = sdk.getItem(KEY);
+    if (raw) {
+      this.load();
+    } else {
+      this.save(true);
+    }
+    this.emit();
   }
 
   onChange(fn) {

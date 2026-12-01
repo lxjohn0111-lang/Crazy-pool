@@ -12,6 +12,11 @@ class CrazySDK {
     this.user = null;
     this.lastMidgame = 0;
     this.useCloud = false;
+    this.authListeners = [];
+    const flush = () => this.flushAll();
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('beforeunload', flush);
+    document.addEventListener('visibilitychange', () => document.hidden && flush());
   }
 
   async init() {
@@ -25,6 +30,15 @@ class CrazySDK {
       this.useCloud = this.env === 'crazygames' || this.env === 'local';
       try {
         sdk.game.addSettingsChangeListener(() => this.emitMute());
+      } catch (e) {
+        /* ignore */
+      }
+      try {
+        // player logs in / out mid-session -> SDK.data now points at their account
+        sdk.user?.addAuthListener?.((user) => {
+          this.user = user || null;
+          for (const fn of this.authListeners) fn(this.user);
+        });
       } catch (e) {
         /* ignore */
       }
@@ -143,38 +157,100 @@ class CrazySDK {
     return this.user;
   }
 
-  // ---- persistent data (cloud synced on CrazyGames, localStorage fallback)
-  getItem(key) {
-    let v = null;
-    if (this.useCloud) {
-      try {
-        v = this.cg.data.getItem(key);
-      } catch {
-        v = null;
-      }
+  // ---- persistent data -------------------------------------------------------------
+  // On CrazyGames all progress goes through the SDK Data module (SDK.data): it is stored
+  // by the SDK for guests and synced to the player's CrazyGames account when logged in.
+  // localStorage is only used when the game runs outside CrazyGames (other hosts / dev).
+  get dataModule() {
+    if (!this.ready || !this.useCloud) return null;
+    try {
+      const dm = this.cg && this.cg.data;
+      return dm && typeof dm.getItem === 'function' && typeof dm.setItem === 'function' ? dm : null;
+    } catch {
+      return null;
     }
-    if (v == null) {
-      try {
-        v = localStorage.getItem(key);
-      } catch {
-        v = null;
-      }
-    }
-    return v;
   }
-  setItem(key, value) {
+
+  localGet(key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  }
+  localSet(key, value) {
     try {
       localStorage.setItem(key, value);
     } catch {
-      /* ignore */
+      /* storage blocked */
     }
-    if (this.useCloud) {
+  }
+
+  getItem(key) {
+    const dm = this.dataModule;
+    if (!dm) return this.localGet(key);
+    let v = null;
+    try {
+      v = dm.getItem(key);
+    } catch (e) {
+      console.warn('[CrazyGames] data.getItem failed', e);
+    }
+    if (v != null) return v;
+    // one-time migration: a save written by an older build to localStorage moves into SDK.data
+    const legacy = this.localGet(key);
+    if (legacy != null) {
+      this.setItem(key, legacy, { immediate: true });
       try {
-        this.cg.data.setItem(key, value);
+        localStorage.removeItem(key);
       } catch {
         /* ignore */
       }
     }
+    return legacy;
+  }
+
+  // Writes are throttled (max one SDK write per key every few seconds, trailing write
+  // guaranteed) and flushed immediately on important moments and when the page hides.
+  setItem(key, value, opts = {}) {
+    const dm = this.dataModule;
+    if (!dm) {
+      this.localSet(key, value);
+      return;
+    }
+    this.pending ||= {};
+    this.timers ||= {};
+    this.lastWrite ||= {};
+    this.pending[key] = value;
+    const gap = 3000;
+    const since = Date.now() - (this.lastWrite[key] || 0);
+    if (opts.immediate || since >= gap) this.flush(key);
+    else if (!this.timers[key]) this.timers[key] = setTimeout(() => this.flush(key), gap - since);
+  }
+
+  flush(key) {
+    if (!this.pending || this.pending[key] === undefined) return;
+    clearTimeout(this.timers[key]);
+    this.timers[key] = null;
+    const v = this.pending[key];
+    delete this.pending[key];
+    const dm = this.dataModule;
+    try {
+      if (!dm) throw new Error('data module unavailable');
+      dm.setItem(key, v);
+      this.lastWrite[key] = Date.now();
+    } catch (e) {
+      console.warn('[CrazyGames] data.setItem failed, keeping a local copy', e);
+      this.localSet(key, v);
+    }
+  }
+
+  flushAll() {
+    if (!this.pending) return;
+    for (const k of Object.keys(this.pending)) this.flush(k);
+  }
+
+  onAuthChange(fn) {
+    this.authListeners.push(fn);
   }
 }
 

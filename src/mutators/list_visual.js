@@ -61,10 +61,10 @@ export default [
       c.bloom(0.9, 1.05);
       const ballGeo = new THREE.IcosahedronGeometry(0.16, 3);
       const disco = new THREE.Mesh(ballGeo, physMat({ color: '#ffffff', metalness: 1, roughness: 0.05, flatShading: true }));
-      disco.position.set(0, 1.25, 0);
+      disco.position.set(0, 1.45, -1.25);
       c.add(disco);
       const lights = ['#ff2bd6', '#00e5ff', '#ffe600', '#7dff1a'].map((col) => {
-        const l = new THREE.SpotLight(col, 2.6, 5, 0.22, 0.6, 1.2);
+        const l = new THREE.SpotLight(col, 1.8, 5, 0.22, 0.6, 1.2);
         l.position.set(0, 1.2, 0);
         const t = new THREE.Object3D();
         l.target = t;
@@ -79,7 +79,7 @@ export default [
             g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
           }
       });
-      const fm = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.6, roughness: 0.3, metalness: 0.2 });
+      const fm = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: 0.6, roughness: 0.75, metalness: 0 });
       c.feltMaterial(fm);
       c.physicsEvery(0.5, (w) => {
         for (const b of w.balls) if (b.onTable && b.z < 0.001 && !b.frozen) b.vz = 0.32;
@@ -167,7 +167,7 @@ export default [
         }
         const last = segs[segs.length - 1];
         pts.push({ x: last.bx, y: last.by, z: 0.012 });
-        c.fx.beam(pts, { color: '#00e5ff', width: 0.022, life: 0.03, intensity: 2.2, flicker: false });
+        c.fx.beam(pts, { color: '#00e5ff', width: 0.022, life: 0.001, intensity: 2.2, flicker: false });
       });
     },
   },

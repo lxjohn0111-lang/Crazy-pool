@@ -60,7 +60,10 @@
 - `ad.requestAd('midgame')` at natural breaks between matches (rate-limited).
 - `ad.requestAd('rewarded')` for **Double Rewards** and **Double Daily Reward**.
 - Audio is muted while an ad plays, and `game.settings.muteAudio` is respected through the settings listener.
-- `data.getItem/setItem` for cloud-synced progress, with a `localStorage` fallback.
+- **All progress is saved through the CrazyGames Data module (`SDK.data`).** That covers XP, coins, cosmetics, the mutator collection book, ladder rank, streaks, quests, achievements and settings.
+  - Writes are throttled, and flushed at the end of a match and whenever the tab is hidden or closed.
+  - If a player logs in mid-session, their account's progress is loaded. If the account is empty, the guest progress carries over.
+  - Old `localStorage` saves are migrated once. `localStorage` is only used when the game runs outside CrazyGames.
 - `user.getUser()` uses the player's CrazyGames username.
 - Arrow keys and Space don't scroll the page, and the right-click menu is disabled.
 
@@ -68,18 +71,19 @@
 
 ```bash
 npm install
-npm run dev        # local dev server
-npm run build      # production build -> dist/
-npm run zip        # build + zip dist/ for upload (crazy-pool-crazygames.zip)
+npm run dev                # local dev server
+npm run build              # production build -> dist/ (multi-file)
+npm run build:crazygames   # single self-contained index.html + upload zip -> crazygames-upload/
 ```
 
-To upload to CrazyGames, zip the **contents** of `dist/` so that `index.html` is at the root of the zip. `npm run zip` does exactly this. A ready-built `dist/` is committed to this repo.
+**For CrazyGames, upload `crazygames-upload/crazy-pool-crazygames.zip`.** It contains a single `index.html` with all JS, CSS and fonts inlined. The only external reference is the CrazyGames SDK script tag. See `crazygames-upload/UPLOAD.md` for the upload steps and the two gameplay videos (1920×1080 and 1080×1620).
 
 ### Debug helpers (dev only)
 
 - `?q=low|medium|high` forces a graphics quality.
 - `?debug&autoplay` makes the AI play both sides.
 - `?debug&nostart` boots without starting a match. Then `__app.debug.testMutators(__app)` stress-tests every mutator.
+- `new __app.debug.Director(__app)` gives scripted, frame-stepped scenes used to record the promo videos.
 - `?speed=4` speeds up game time.
 
 ## Project layout

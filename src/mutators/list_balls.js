@@ -193,7 +193,7 @@ export default [
               { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: a.r * 0.6 },
               { x: b.x, y: b.y, z: b.r + b.z },
             ],
-            { color: '#7dff7a', width: 0.008, life: 0.03, intensity: 1.2, flicker: false }
+            { color: '#7dff7a', width: 0.008, life: 0.001, intensity: 1.2, flicker: false }
           );
         }
       });
@@ -240,7 +240,7 @@ export default [
             const f = k / 8;
             pts.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, z: R * 1.2 - Math.sin(f * Math.PI) * sag });
           }
-          c.fx.beam(pts, { color: '#c0c6d0', width: 0.006, life: 0.03, intensity: 0.9, flicker: false });
+          c.fx.beam(pts, { color: '#c0c6d0', width: 0.006, life: 0.001, intensity: 0.9, flicker: false });
         }
       });
     },
@@ -277,7 +277,7 @@ export default [
             { x: a.x, y: a.y, z: 0.01 },
             { x: b.x, y: b.y, z: b.r },
           ],
-          { color: '#ff5f9e', width: 0.005, life: 0.03, intensity: 1.4, flicker: false }
+          { color: '#ff5f9e', width: 0.005, life: 0.001, intensity: 1.4, flicker: false }
         );
       });
     },

@@ -102,6 +102,7 @@ button { font-family: var(--ui); cursor: pointer; }
 .world-texts { position: absolute; inset: 0; overflow: hidden; }
 .wtext { position: absolute; transform: translate(-50%, -50%); font-family: var(--disp); font-size: calc(22px * var(--s)); color: #fff; white-space: nowrap; text-shadow: 0 2px 0 #000, 0 0 12px rgba(0, 0, 0, 0.8); animation: wtext 1.6s ease-out forwards; }
 .wtext.bad { color: #ff6a7a; }
+.wtext.fx { color: #ffe27a; font-size: calc(24px * var(--s)); }
 .wtext.close { color: var(--gold); font-size: calc(26px * var(--s)); }
 .wtext.comic { font-size: calc(34px * var(--s)); color: #ffe600; -webkit-text-stroke: 2px #000; text-shadow: 4px 4px 0 #ff2b5a; animation: comic 0.9s ease-out forwards; }
 @keyframes wtext { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; } 15% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -220%) scale(1); opacity: 0; } }
