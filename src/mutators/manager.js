@@ -2,13 +2,16 @@
 import * as THREE from 'three';
 import { HX, HY, R } from '../physics/table.js';
 import { FX_DEFAULTS } from '../render/postfx.js';
+import { FLAIR_WEIGHT } from './index.js';
 
+// w = weight PER MUTATOR of that rarity (there are far more commons/rares than legendaries,
+// so higher tiers get much larger per-mutator weights to come up often).
 export const RARITY = {
-  common: { w: 44, color: '#9fc4e8', label: 'COMMON', xp: 5 },
-  rare: { w: 30, color: '#3fa9ff', label: 'RARE', xp: 10 },
-  epic: { w: 17, color: '#c15cff', label: 'EPIC', xp: 20 },
-  legendary: { w: 7, color: '#ffc400', label: 'LEGENDARY', xp: 40 },
-  mythic: { w: 2.2, color: '#ff3d6e', label: 'MYTHIC', xp: 80 },
+  common: { w: 4.6, color: '#9fc4e8', label: 'COMMON', xp: 5 },
+  rare: { w: 4, color: '#3fa9ff', label: 'RARE', xp: 10 },
+  epic: { w: 5.5, color: '#c15cff', label: 'EPIC', xp: 20 },
+  legendary: { w: 4.6, color: '#ffc400', label: 'LEGENDARY', xp: 40 },
+  mythic: { w: 6, color: '#ff3d6e', label: 'MYTHIC', xp: 80 },
 };
 export const RARITY_ORDER = ['common', 'rare', 'epic', 'legendary', 'mythic'];
 
@@ -404,11 +407,13 @@ export class MutatorManager {
 
   weightFor(def, round, codex) {
     let w = RARITY[def.rarity].w;
-    // later rounds lean crazier
-    const boost = Math.min(1.8, 1 + round * 0.05);
+    // spectacle: visually striking mutators come up much more often
+    w *= FLAIR_WEIGHT[def.flair ?? 1];
+    // later rounds lean even crazier
+    const boost = Math.min(1.5, 1 + round * 0.04);
     if (def.rarity === 'epic') w *= boost;
     if (def.rarity === 'legendary' || def.rarity === 'mythic') w *= boost * boost;
-    if (!codex[def.id]) w *= 2.2; // discovery bias -> collection drive
+    if (!codex[def.id]) w *= def.flair === 0 ? 1.1 : 1.6; // discovery bias -> collection drive
     if (this.history.slice(-14).includes(def.id)) w *= 0.02;
     if (def.weight) w *= def.weight;
     return w;
@@ -442,7 +447,8 @@ export class MutatorManager {
     if (opts.forced) return opts.forced.map((id) => this.defs.find((d) => d.id === id)).filter(Boolean);
     const chaosEvery = round >= 10 ? 3 : 4;
     const chaos = round > 1 && round % chaosEvery === 0;
-    const pity = this.sinceLegend >= 6;
+    // pity timer: a Legendary or better is guaranteed at least every 4th round
+    const pity = this.sinceLegend >= 3;
     const first = this.pickOne(round, [], pity ? 'legendary' : null);
     const picks = [first];
     if (first.meta === 'triple') {
@@ -457,7 +463,8 @@ export class MutatorManager {
     } else if (chaos) {
       let tries = 0;
       let d;
-      do d = this.pickOne(round, [first.id]);
+      // the chaos partner is always Epic or better
+      do d = this.pickOne(round, [first.id], 'epic');
       while (tries++ < 40 && (!this.compatible(first, d) || d.meta));
       picks.push(d);
     }

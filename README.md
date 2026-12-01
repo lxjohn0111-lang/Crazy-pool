@@ -15,6 +15,7 @@
 ## Features
 
 - **139 mutators** in 5 rarities (Common → Mythic). Each one has its own visuals, and almost all of them change the physics or the rules.
+- **Spin odds favour the spectacle.** Each mutator is weighted by its rarity *and* a spectacle score (`src/mutators/index.js`). Roughly per spin: Common 9%, Rare 24%, Epic 36%, Legendary 26%, Mythic 4.5%. The most visual mutators make up about 60% of spins, a Legendary or better is guaranteed at least every 4th round, and the second mutator in a chaos round is always Epic or better.
 - **Photoreal 3D renderer (Three.js):**
   - Clear-coated resin balls with undistorted numbers drawn per pixel.
   - Woven cloth with sheen and fibre normals, lacquered wood rails, mother-of-pearl diamonds.
